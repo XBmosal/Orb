@@ -1,17 +1,17 @@
 {
   "simple_model": {
-    "profit_maximizing_capacity": 100000.0,
-    "zero_alpha_capacity_requested": 100000.0,
-    "zero_alpha_capacity_filled": 100000.0,
+    "profit_maximizing_capacity": 1.0,
+    "zero_alpha_capacity_requested": 1.0,
+    "zero_alpha_capacity_filled": 1.0,
     "liquidity_capacity": 10000.0,
-    "risk_adjusted_capacity": 100000.0
+    "risk_adjusted_capacity": NaN
   },
   "advanced_model": {
-    "profit_maximizing_capacity": 100000.0,
-    "zero_alpha_capacity_requested": 100000.0,
-    "zero_alpha_capacity_filled": 100000.0,
+    "profit_maximizing_capacity": 1.0,
+    "zero_alpha_capacity_requested": 1.0,
+    "zero_alpha_capacity_filled": 1.0,
     "liquidity_capacity": 100000.0,
-    "risk_adjusted_capacity": 100000.0
+    "risk_adjusted_capacity": NaN
   },
   "config_hash": "36f520da7efe",
   "order_grid": [

@@ -5,12 +5,29 @@ participation, transaction costs, limited liquidity, partial fills, and market
 impact** affect the **capacity** and **net profitability** of a fixed New York
 opening-range breakout (ORB) strategy on SPY.
 
-> ⚠️ **Simulation study — not investment advice.** The headline numbers in this
-> README were produced on a **deterministic synthetic dataset** (seed 42), not on
-> real market data, so that the pipeline runs end-to-end for anyone. Synthetic
-> results are labeled as such throughout. To reproduce on real SPY data, drop a
-> licensed vendor file into `data/raw/` and re-run with `--source raw`
-> (see [`data/raw/README.md`](data/raw/README.md)).
+> ⚠️ **Simulation study — not investment advice.** The headline numbers below were
+> produced on **real SPY 1-minute data, 2008–2021** (Interactive Brokers, ~1.30 M
+> regular-hours bars over 3,347 sessions). The deterministic **synthetic** dataset
+> is retained *only* for unit tests, edge-case fixtures, and development when real
+> data is unavailable. The real vendor data is **not redistributed** here (rights
+> not confirmed); supply your own licensed file and run
+> `python -m orb_capacity.cli ingest-data` to reproduce (see
+> [Real-data setup](#real-data-setup)).
+
+## Headline finding (real SPY 2008–2021)
+
+**The fixed 2:1 opening-range breakout has no reliable gross edge on SPY over this
+period, so it has effectively no positive capacity.** Mean **−0.022 R per trade**
+(95% bootstrap CI **[−0.062, +0.020]**, includes zero), win rate **38.2%**, profit
+factor **0.96** over **3,340 trades** — i.e. break-even-to-slightly-negative
+*before* any costs. Because there is no gross alpha to protect, adding spread,
+impact, and partial fills only deepens losses: the Monte Carlo probability of
+positive net profit is **≈ 0 across the entire order-size × impact grid**, and
+per-share net profit is negative at every order size. There is **no evidence of
+alpha decay** (early-half vs late-half mean-R difference +0.022 R, CI [−0.062,
++0.107], includes zero); performance is year- and regime-dependent rather than
+monotonically declining. Full numbers below and in
+[`results/final/report_tables.md`](results/final/report_tables.md).
 
 ---
 
@@ -99,57 +116,106 @@ reproducible. The 3D **robustness surfaces** run a full Monte Carlo trial set at
 
 ---
 
-## Main results (synthetic dataset, seed 42)
+## Main results (real SPY 1-minute, 2008–2021)
 
-**These are illustrative results on synthetic data**, included to demonstrate the
-full analysis. They are not empirical claims about SPY.
-
-### Baseline (frozen ORB)
+### Baseline (frozen ORB, gross of costs)
 
 | metric | value |
 |---|---|
-| trades | 503 |
-| win rate | 47.7% |
-| mean gross R | 0.245 |
-| median R | −0.125 |
-| profit factor | 1.53 |
-| max drawdown | 10.8 R |
-| ambiguous trades | 0 |
+| trades | 3,340 |
+| win rate | 38.2% |
+| mean gross R | −0.022 (95% CI [−0.062, +0.020]) |
+| median R | −1.0 |
+| profit factor | 0.96 |
+| max drawdown | 126 R |
+| long vs short mean R | +0.025 vs −0.070 |
+| exit reasons | stop 1,837 · time 800 · target 701 · gap 2 |
 
-### Historical alpha decay
+The cumulative-R curve rose during the high-volatility 2008–2010 window (peak
+≈ +26 R) and bled thereafter, ending ≈ −73 R. Long breakouts are ~break-even;
+short breakouts lose (SPY's secular drift works against short signals).
 
-Early-half mean R **0.36** → late-half **0.131**; difference **−0.229 R**, 95%
-bootstrap CI **[−0.452, −0.006]** (excludes zero). By year: 2022 mean R **0.362**,
-2023 **0.128**. This is **consistent with alpha decay** under the frozen strategy
-— but regime analysis shows 2023 also had a **lower-volatility, narrower-opening-
-range** regime, and the strategy is far stronger in high-volatility regimes
-(mean R **0.46** high vs **0.04** low). So the decline **does not establish** that
-crowding caused it; a regime shift is a plausible alternative explanation.
+![Cumulative gross R (real)](charts/baseline/01_cumulative_gross_r.png)
+
+### Historical alpha decay — none detected
+
+Early-half mean R **−0.033** vs late-half **−0.011**; difference **+0.022 R**, 95%
+CI **[−0.062, +0.107]** (**includes zero**). Profitable years are *scattered*
+(2008 +0.09, 2010 +0.01, 2017 +0.03, 2020 +0.05, 2021 +0.08) rather than front-
+loaded, so the data show **no evidence of alpha decay**. Popularity/crowding is
+not observed and is not invoked.
 
 ### Out-of-sample
 
-Development mean R **0.294** vs untouched test mean R **0.133**. The test-set
-point estimate is positive but its 95% bootstrap CI **includes zero**, so on this
-synthetic sample the out-of-sample edge is *not statistically distinguishable from
-zero* — a positive average is not proof of alpha.
+Development mean R **−0.037** vs untouched test mean R **+0.014**; the test point
+estimate is marginally positive but well within noise (the full-sample mean-R CI
+includes zero). A positive average is not proof of alpha.
+
+### Regime dependence
+
+By volatility regime (relative opening-range width), mean R is **−0.033 / −0.013 /
+−0.017** (low/medium/high). High-volatility days have the best win rate (40.1%)
+but still profit factor < 1 — the edge is weakly regime-dependent and **negative
+in every regime**.
 
 ### Capacity & robustness
 
-Under participation-throttled execution on SPY-scale liquidity (~60 M ADV), the
-edge is **capacity-rich**: it stays profitable to the top of the default grid
-(100,000 shares), with fill rate ~1.0 and Monte Carlo `P(profit>0) = 1.0` at
-10,000 shares. Under an **immediate-execution stress** (working the full size
-against a single bar), the robustness surface shows profitability **collapsing**
-as order size approaches bar volume at higher impact — e.g. `P(profit>0)` falls
-below 0.5 around **50–100k shares at 20 bps** and around **25k shares at 30 bps**.
+Because the strategy lacks a gross edge, **all profitability-based capacity
+definitions collapse to ~1 share** and the risk-adjusted capacity is undefined
+(no size satisfies profit factor ≥ 1). Net profit per requested share is negative
+at every order size, and the Monte Carlo probability of positive net profit is
+**≈ 0 across the whole order-size × impact grid** — a flat floor rather than a
+transition. The *median-net-profit* robustness surface still shows the loss
+deepening sharply with size and impact (from ≈ −$28 M to < −$10¹² under the
+immediate-execution stress), which is the informative view here:
 
-![Monte Carlo robustness surface](charts/monte_carlo/26_surface_prob_profit.png)
-![Matching heatmap](charts/monte_carlo/28_heatmap_prob_profit.png)
+![Median-profit robustness surface (real)](charts/monte_carlo/27_surface_median_profit.png)
+![Matching heatmap (real)](charts/monte_carlo/29_heatmap_median_profit.png)
 
-Capacity is **model-dependent**: there is no single universally correct capacity
-number. See [`results/final/report_tables.md`](results/final/report_tables.md).
+Capacity is **model-dependent**, but the qualitative conclusion is robust: with no
+gross alpha, execution costs and size can only make a negative expectancy worse.
+See [`results/final/report_tables.md`](results/final/report_tables.md).
 
 ---
+
+## Real-data setup
+
+The study's real dataset is **SPY 1-minute OHLCV, 2008-01-22 to 2021-05-06**, from
+**Interactive Brokers** (identified by the `barCount`/`average` WAP fields). It
+arrived as a `.7z` archive containing a single `1_min_SPY_2008-2021.csv`.
+
+| property | value |
+|---|---|
+| symbol | SPY |
+| frequency | 1 minute |
+| rows (raw) | 2,070,834 → 1,432,780 after removing exact duplicates |
+| RTH bars | 1,300,717 across 3,347 sessions (3,320 full, 25 early-close, 2 incomplete) |
+| date range | 2008-01-22 … 2021-05-06 |
+| timezone | **inferred America/Denver → converted to America/New_York** (see below) |
+| volume | reported in **round lots**; scaled ×100 → shares (~88 M/day median) |
+| bar label | bar **start** |
+| adjusted | no (dividends not back-adjusted) |
+| provider | Interactive Brokers (inferred) |
+| license | proprietary; **not redistributed** — supply your own file |
+
+**Timezone was inferred, not given.** The raw timestamps carry no timezone.
+Interpreting them as `America/Denver` wall-clock and converting to
+`America/New_York` places the intraday volume peaks exactly at 09:30 and 15:59 ET
+and yields a clean 390-bar regular session; a fixed UTC−7 offset does not, and the
+raw peak minute (13:59) is stable across January and July, confirming DST-aware
+local time. Evidence and every cleaning action are recorded in
+[`results/data_validation/validation_report.md`](results/data_validation/validation_report.md),
+[`data/dataset_manifest.json`](data/dataset_manifest.json), and
+`data/processed/spy_1min_rth.metadata.json`.
+
+To reproduce on real data, place your licensed CSV under
+`data/raw/spy_1min_2008_2021/` (matching the column map in
+[`config/data_sources.yaml`](config/data_sources.yaml)) and run:
+
+```bash
+python -m orb_capacity.cli ingest-data          # -> data/processed/spy_1min_rth.parquet + manifests
+python -m orb_capacity.cli run-all --source real --seed 42
+```
 
 ## Reproduce it
 
@@ -160,7 +226,11 @@ make setup                     # creates .venv and installs the package + dev de
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[plot,parquet,dev]"
 
-# 2. Run the whole pipeline (data → baseline → capacity → MC → surfaces → charts)
+# 2a. Real data (primary): ingest your licensed file, then run everything
+python -m orb_capacity.cli ingest-data
+python -m orb_capacity.cli run-all --source real --seed 42
+
+# 2b. Synthetic data (no license needed; tests/dev/demo only)
 python -m orb_capacity.cli run-all --seed 42
 #   or: make all
 

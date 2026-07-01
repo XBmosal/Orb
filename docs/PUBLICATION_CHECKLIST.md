@@ -5,14 +5,16 @@ requires credentials to be committed; secrets stay in a local `.env`.
 
 ## 0. Pre-flight (repo hygiene)
 
-- [ ] `make test` → all tests pass (currently **89 passed**).
+- [ ] `make test` → all tests pass (currently **95 passed**).
 - [ ] `make lint` → clean (`ruff check src tests`).
 - [ ] `python -m orb_capacity.cli run-all --seed 42` regenerates `results/`,
       `charts/`, and `docs/assets/` without error.
 - [ ] No secrets committed: confirm `.env` is git-ignored and `git grep -i
       "api_key\|secret\|password"` only matches `.env.example`/docs.
-- [ ] No restricted vendor data committed: `data/raw/` and the 15 MB synthetic
-      dataset are git-ignored; only the small `data/sample/` session is tracked.
+- [ ] No restricted vendor data committed: the source `.7z`, `data/raw/`, the
+      processed Parquet, and real per-trade logs (which carry vendor prices) are
+      git-ignored; only aggregate results, charts, manifests, and a SYNTHETIC
+      sample are tracked.
 - [ ] README, `report/paper.md`, and `docs/index.html` numbers match the current
       `results/final/report_tables.md`.
 

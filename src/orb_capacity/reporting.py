@@ -83,6 +83,18 @@ def _write_json(obj: dict, path: Path) -> None:
 
 # --- data + baseline --------------------------------------------------------
 
+def ingest_data(source_name: str | None = None) -> dict:
+    """Ingest the real vendor archive into the canonical processed dataset."""
+    from .ingest import build_processed_dataset
+
+    df = build_processed_dataset(source_name)
+    meta = _load_json(PROJECT_ROOT / "data" / "processed" / "spy_1min_rth.metadata.json")
+    return {"n_bars": int(len(df)), "n_trading_days": meta.get("n_trading_days"),
+            "date_range": [meta.get("start_date"), meta.get("end_date")],
+            "n_early_close_sessions": meta.get("n_early_close_sessions"),
+            "processed_path": meta.get("processed_path")}
+
+
 def generate_synthetic(seed: int = 42) -> Path:
     """Generate and persist the deterministic synthetic dataset."""
     bars = load_bars(source="synthetic", seed=seed)
@@ -127,6 +139,9 @@ def run_baseline(source: str = "synthetic", seed: int = 42) -> dict:
 
     save_trade_log(tl, str(paths.deterministic / "baseline_trade_log.csv"))
     write_config_snapshot(cfg.raw, paths.deterministic, "baseline_trade_log")
+    # Canonical requested output location.
+    baseline_dir = RESULTS / "baseline"; baseline_dir.mkdir(parents=True, exist_ok=True)
+    save_trade_log(tl, str(baseline_dir / "baseline_trades.csv"))
 
     metrics = compute_metrics(tl)
     metrics["exit_reasons"] = exit_reason_breakdown(tl)
@@ -144,6 +159,7 @@ def run_baseline(source: str = "synthetic", seed: int = 42) -> dict:
     metrics["source"] = source
     metrics["version"] = __version__
     _write_json(metrics, paths.deterministic / "baseline_metrics.json")
+    _write_json(metrics, RESULTS / "baseline" / "baseline_metrics.json")
     log.info("Baseline: %d trades, mean R=%.3f, win=%.3f, PF=%.2f",
              metrics["trade_count"], metrics["mean_r"], metrics["win_rate"], metrics["profit_factor"])
     return metrics
@@ -192,6 +208,7 @@ def run_capacity(source: str = "synthetic", seed: int = 42) -> dict:
         fees_per_share=exec_cfg["fees_per_share"], fill_model="simple",
     )
     sens.to_csv(paths.deterministic / "capacity_sensitivity.csv", index=False)
+    sens.to_csv(paths.deterministic / "capacity_results.csv", index=False)  # canonical name
 
     cons = exec_cfg["capacity_constraints"]
     caps_simple = capacity_estimates(grid_simple, cons["min_fill_rate"], cons["min_profit_factor"],
@@ -221,6 +238,7 @@ def run_monte_carlo_analysis(source: str = "synthetic", seed: int = 42,
     order_grid = [float(x) for x in exec_cfg["order_size_grid"]]
     curve = capacity_curve(tl, order_grid, mc)
     curve.to_csv(paths.monte_carlo / "mc_capacity_curve.csv", index=False)
+    curve.to_csv(paths.monte_carlo / "monte_carlo_summary.csv", index=False)  # canonical name
 
     conf_cap = monte_carlo_confidence_capacity(curve, mc.confidence)
 
@@ -257,6 +275,11 @@ def run_surfaces(source: str = "synthetic", seed: int = 42, final: bool = False)
     surface = run_surface_grid(tl, order_grid, impact_grid, mc, n_trials,
                                fixed={"participation": part})
     surface.to_csv(paths.monte_carlo / "surface_grid.csv", index=False)
+    # Canonical requested outputs (long form: one row per grid cell).
+    surface[["order_size", "impact_scale_bps", "prob_positive_profit"]].to_csv(
+        paths.monte_carlo / "robustness_surface_probability.csv", index=False)
+    surface[["order_size", "impact_scale_bps", "median_total_net_profit"]].to_csv(
+        paths.monte_carlo / "robustness_surface_median_profit.csv", index=False)
 
     out = {"n_trials": n_trials, "seed": mc.seed, "surface_participation": part,
            "order_grid": order_grid, "impact_grid": impact_grid,
@@ -328,7 +351,10 @@ def generate_charts(source: str = "synthetic", seed: int = 42) -> list[str]:
     written: list[Path] = []
 
     tl, _cfg = build_trade_log(source, seed)
-    scen_cap = f"Synthetic SPY ({source}); frozen ORB baseline."
+    if source == "real":
+        scen_cap = "Real SPY 1-min (2008-2021, IBKR); frozen ORB baseline; RTH only."
+    else:
+        scen_cap = f"Synthetic SPY ({source}); frozen ORB baseline."
 
     # Baseline charts.
     b = CHARTS / "baseline"
@@ -582,7 +608,15 @@ def _report_markdown(r: dict) -> str:
 def run_all(source: str = "synthetic", seed: int = 42) -> dict:
     """Full reproduction pipeline end-to-end."""
     log.info("=== ORB capacity study — full pipeline (source=%s seed=%d) ===", source, seed)
-    generate_synthetic(seed)
+    if source == "real":
+        # Ensure the canonical processed dataset exists (ingest once if missing).
+        _spec, processed_rel, root = __import__(
+            "orb_capacity.data_providers", fromlist=["load_data_source_spec"]
+        ).load_data_source_spec()
+        if not (root / processed_rel).exists():
+            ingest_data()
+    else:
+        generate_synthetic(seed)
     validate_data(source, seed)
     run_baseline(source, seed)
     run_capacity(source, seed)

@@ -1,0 +1,39 @@
+{
+  "original_archive": "data/source_archives/e61a853a-archive.7z",
+  "archive_sha256": "dfbe26b6e3fad4b187e7aefed6ed12d65997bccb9b3834d82489775b8fce022c",
+  "archive_size_bytes": 20727568,
+  "extraction_date": "2026-07-01T04:39:49.380888+00:00",
+  "extracted_files": [
+    "1_min_SPY_2008-2021.csv"
+  ],
+  "detected_format": "csv",
+  "detected_symbols": [
+    "SPY"
+  ],
+  "detected_date_range": [
+    "2008-01-22",
+    "2021-05-06"
+  ],
+  "detected_bar_frequency": "1min",
+  "detected_timezone_assumption": "America/Denver",
+  "raw_row_count_after_dedup": 1432780,
+  "rth_row_count": 1300717,
+  "column_mapping": {
+    "open": "open",
+    "high": "high",
+    "low": "low",
+    "close": "close",
+    "volume": "volume",
+    "barCount": "trade_count",
+    "average": "vwap"
+  },
+  "data_provider": "Interactive Brokers (inferred from barCount/average fields)",
+  "license_notes": "Proprietary vendor data. Redistribution rights are NOT confirmed, so the raw CSV, the processed Parquet, and the source archive are excluded from Git. A synthetic sample is committed instead. Replace with your own licensed file to reproduce.",
+  "validation_warnings": {
+    "zero_volume": 286
+  },
+  "excluded": {
+    "extended_hours_bars": 132063,
+    "reason": "analysis restricted to regular trading hours 09:30-16:00 ET"
+  }
+}

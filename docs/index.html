@@ -42,7 +42,7 @@
     <p>
       <span class="badge">v1.0.0</span>
       <span class="badge">Reproducible</span>
-      <span class="badge">89 tests</span>
+      <span class="badge">95 tests</span>
       <span class="badge">MIT</span>
     </p>
     <p style="margin-top:1rem"><a style="color:#fff;text-decoration:underline"
@@ -53,11 +53,23 @@
 <main class="wrap">
 
   <section class="disclaimer">
-    <strong>⚠️ Simulation study — not investment advice.</strong> The figures below
-    were produced on a <em>deterministic synthetic dataset</em> (seed 42), not real
-    market data, so the whole pipeline runs end-to-end for anyone. Synthetic results
-    are illustrative and are not empirical claims about SPY. Past or simulated
-    performance does not guarantee future results.
+    <strong>⚠️ Simulation study — not investment advice.</strong> Figures below use
+    <em>real SPY 1-minute data, 2008–2021</em> (Interactive Brokers; ~1.30&nbsp;M
+    regular-hours bars, 3,347 sessions). A deterministic synthetic dataset is kept
+    only for tests/development. The real vendor data is not redistributed here.
+    Past performance does not guarantee future results.
+  </section>
+
+  <section>
+    <h2>Headline finding (real SPY 2008–2021)</h2>
+    <p>The fixed 2:1 opening-range breakout has <strong>no reliable gross edge</strong>
+    on SPY over this period — mean <strong>−0.022&nbsp;R</strong> per trade
+    (95% CI [−0.062, +0.020], includes zero), win rate 38.2%, profit factor 0.96 over
+    3,340 trades. With no gross alpha to protect, execution costs only deepen losses:
+    the Monte&nbsp;Carlo probability of positive net profit is <strong>≈&nbsp;0 across
+    the entire order-size&nbsp;×&nbsp;impact grid</strong>, and every profitability-based
+    capacity definition collapses to ≈&nbsp;1 share. There is <strong>no evidence of
+    alpha decay</strong> (early-vs-late CI includes zero). An honest negative result.</p>
   </section>
 
   <section>
@@ -85,47 +97,58 @@
     <h2>Monte Carlo robustness surfaces</h2>
     <p>Each Z value is a full Monte Carlo trial set run at that grid cell — a
     genuine simulation surface, not an interpolated or decorative equation, and
-    <strong>not</strong> a price forecast.</p>
+    <strong>not</strong> a price forecast. On the real data the probability of
+    positive profit is a flat floor at ≈&nbsp;0 (no gross edge to protect), so the
+    informative view is the <strong>median-net-profit</strong> surface, which shows
+    losses deepening sharply with size and impact.</p>
     <div class="grid2">
       <figure>
-        <img src="assets/26_surface_prob_profit.png" alt="3D robustness surface: probability of positive profit" />
-        <figcaption>P(net profit &gt; 0) vs order size and impact scale (immediate-execution stress).</figcaption>
+        <img src="assets/27_surface_median_profit.png" alt="3D robustness surface: median net profit" />
+        <figcaption>Median net profit ($) vs order size and impact scale (immediate-execution stress).</figcaption>
       </figure>
       <figure>
-        <img src="assets/28_heatmap_prob_profit.png" alt="Matching heatmap" />
-        <figcaption>Accessible heatmap matching the surface.</figcaption>
+        <img src="assets/29_heatmap_median_profit.png" alt="Matching heatmap: median net profit" />
+        <figcaption>Accessible heatmap matching the median-profit surface.</figcaption>
       </figure>
     </div>
     <p><a href="assets/surface_prob_profit.html">Open the interactive 3D surface →</a></p>
   </section>
 
   <section>
-    <h2>Selected results (synthetic, seed 42)</h2>
+    <h2>Selected results (real SPY 2008–2021)</h2>
     <table>
       <tr><th>Metric</th><th>Value</th></tr>
-      <tr><td>Trades</td><td>503</td></tr>
-      <tr><td>Win rate</td><td>47.7%</td></tr>
-      <tr><td>Mean gross R</td><td>0.245</td></tr>
-      <tr><td>Profit factor</td><td>1.53</td></tr>
-      <tr><td>Alpha decay (early→late mean R)</td><td>0.36 → 0.131 (Δ −0.229, 95% CI [−0.452, −0.006])</td></tr>
-      <tr><td>Out-of-sample mean R (dev → test)</td><td>0.294 → 0.133</td></tr>
+      <tr><td>Trades</td><td>3,340</td></tr>
+      <tr><td>Win rate</td><td>38.2%</td></tr>
+      <tr><td>Mean gross R</td><td>−0.022 (95% CI [−0.062, +0.020])</td></tr>
+      <tr><td>Profit factor</td><td>0.96</td></tr>
+      <tr><td>Long vs short mean R</td><td>+0.025 vs −0.070</td></tr>
+      <tr><td>Alpha decay (early→late mean R)</td><td>−0.033 → −0.011 (Δ +0.022, CI [−0.062, +0.107]) — none</td></tr>
+      <tr><td>Out-of-sample mean R (dev → test)</td><td>−0.037 → +0.014</td></tr>
+      <tr><td>Profit-based capacity</td><td>≈ 1 share (no gross edge)</td></tr>
     </table>
     <div class="grid2">
-      <figure><img src="assets/01_cumulative_gross_r.png" alt="Cumulative gross R" /><figcaption>Baseline cumulative gross R.</figcaption></figure>
-      <figure><img src="assets/16_rolling_50.png" alt="Rolling 50-trade R" /><figcaption>Rolling 50-trade mean R (decay).</figcaption></figure>
+      <figure><img src="assets/01_cumulative_gross_r.png" alt="Cumulative gross R" /><figcaption>Cumulative gross R: rises in 2008–2010, then bleeds lower.</figcaption></figure>
+      <figure><img src="assets/19_performance_by_year.png" alt="Mean R by year" /><figcaption>Mean gross R by year — profitable years scattered, no decay trend.</figcaption></figure>
     </div>
-    <figure><img src="assets/12_fill_rate.png" alt="Fill rate vs order size" /><figcaption>Fill rate vs order size (simple model capacity limit).</figcaption></figure>
-    <p><em>A decline over time is <strong>consistent with</strong> alpha decay under the
-    frozen strategy; it does <strong>not</strong> establish that crowding caused it, and
-    regime analysis offers a plausible alternative (a shift toward lower volatility).</em></p>
+    <figure><img src="assets/09_net_per_requested_share.png" alt="Net profit per requested share vs order size" /><figcaption>Net profit per requested share is negative at every order size.</figcaption></figure>
+    <p><em>The frozen 2:1 ORB shows no reliable edge on real SPY; the difference over
+    time is within noise (CI includes zero), so we report <strong>no evidence of alpha
+    decay</strong> and do not invoke unobserved crowding.</em></p>
   </section>
 
   <section>
     <h2>Reproduce</h2>
-    <pre><code>make setup                 # .venv + install
+    <pre><code>make setup                       # .venv + install
+# Real data (primary): ingest your licensed IBKR CSV, then run everything
+python -m orb_capacity.cli ingest-data
+python -m orb_capacity.cli run-all --source real --seed 42
+# Synthetic (tests/demo, no license needed)
 python -m orb_capacity.cli run-all --seed 42
-make test                  # 89 deterministic tests</code></pre>
-    <p>Add a licensed <code>data/raw/SPY_1min.csv</code> and pass <code>--source raw</code> to run on real data.</p>
+make test                        # 95 deterministic tests</code></pre>
+    <p>The real vendor data is not redistributed here; supply your own licensed SPY
+    1-minute file under <code>data/raw/</code> (see the repo README for the timezone
+    inference and lot-scaling details).</p>
   </section>
 
   <section>

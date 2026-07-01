@@ -1,0 +1,21 @@
+{
+  "symbol": "SPY",
+  "n_bars": 1300717,
+  "n_sessions": 3347,
+  "date_range": [
+    "2008-01-22",
+    "2021-05-06"
+  ],
+  "is_ok": true,
+  "issues": {
+    "zero_volume": 286
+  },
+  "fatal": [],
+  "n_full_sessions": 3320,
+  "n_early_close_sessions": 25,
+  "n_incomplete_sessions": 2,
+  "extended_hours_bars_excluded": 132063,
+  "residual_duplicate_timestamps_dropped": 0,
+  "exact_duplicate_rows_dropped": 638054,
+  "dst_rows_dropped": 0
+}

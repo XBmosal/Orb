@@ -1,0 +1,65 @@
+# Real market-data source registry.
+#
+# The synthetic generator (source: "synthetic") is used ONLY for unit tests,
+# edge-case fixtures, deterministic examples, and development when no real data
+# is present. All research findings use the real dataset below (source: "real").
+schema_version: 1
+
+# The active real dataset consumed by `--source real`.
+active: spy_ibkr_2008_2021
+
+# Canonical processed output that `--source real` reads (fast Parquet).
+processed_path: data/processed/spy_1min_rth.parquet
+
+sources:
+  spy_ibkr_2008_2021:
+    kind: mapped_csv
+    symbol: SPY
+    description: >-
+      SPY 1-minute OHLCV, 2008-2021, from the attached archive
+      (1_min_SPY_2008-2021.csv). The barCount and average (WAP) fields identify
+      this as Interactive Brokers TRADES historical data.
+    raw_glob: "data/raw/spy_1min_2008_2021/*.csv"
+    source_archive: "data/source_archives/e61a853a-archive.7z"
+    source_archive_sha256: "dfbe26b6e3fad4b187e7aefed6ed12d65997bccb9b3834d82489775b8fce022c"
+
+    # --- parsing ---
+    timestamp_column: date
+    timestamp_format: "%Y%m%d  %H:%M:%S"   # note the TWO spaces between date and time
+    timestamp_label: bar_start             # IBKR bars are labeled by their start time
+
+    # Timezone was INFERRED from the intraday volume profile, not from metadata:
+    # localizing as America/Denver (DST-aware) and converting to America/New_York
+    # places the volume peaks exactly at 15:59 and 09:30 ET and yields a clean
+    # 390-bar regular session (median). A fixed UTC-7 offset does NOT (it breaks
+    # in summer), and the raw peak minute (13:59) is stable across Jan/Jul,
+    # confirming DST-aware wall-clock. See results/data_validation/ for evidence.
+    source_timezone: America/Denver
+    target_timezone: America/New_York
+
+    # IBKR reports US-stock historical volume in ROUND LOTS. Multiplying by 100
+    # yields share volume; the resulting median RTH daily volume (~88M shares)
+    # matches SPY's average daily volume in this era. This scaling matters for the
+    # participation-based impact model.
+    volume_scale: 100
+    volume_units_after_scale: shares
+
+    # --- column mapping (mapping layer, not ad-hoc renames in notebooks) ---
+    column_map:
+      open: open
+      high: high
+      low: low
+      close: close
+      volume: volume        # scaled by volume_scale during ingestion
+      barCount: trade_count
+      average: vwap
+
+    # --- provenance / caveats ---
+    adjusted: false          # IBKR TRADES bars are not back-adjusted for dividends.
+    extended_hours: true     # raw contains 04:00-20:00 ET; analysis filters to RTH.
+    provider: "Interactive Brokers (inferred from barCount/average fields)"
+    license_note: >-
+      Proprietary vendor data. Redistribution rights are NOT confirmed, so the raw
+      CSV, the processed Parquet, and the source archive are excluded from Git. A
+      synthetic sample is committed instead. Replace with your own licensed file to
+      reproduce.

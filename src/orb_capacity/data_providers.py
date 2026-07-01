@@ -283,10 +283,126 @@ class SyntheticProvider(MarketDataProvider):
         return out
 
 
+class MappedCsvProvider(MarketDataProvider):
+    """Reads a vendor CSV with a configurable column map and timezone conversion.
+
+    Handles the attached Interactive Brokers SPY dataset: a ``date`` column in
+    ``YYYYMMDD  HH:MM:SS`` (Mountain wall-clock), OHLCV plus ``barCount``/``average``
+    (WAP), and volume expressed in round lots. The provider returns tz-aware
+    ``America/New_York`` timestamps and share-scaled volume, plus any mapped extra
+    columns (``trade_count``, ``vwap``). Deduplication and RTH filtering are left to
+    the loader/validator so behavior matches every other source.
+
+    ``get_bars`` returns the RAW (all-hours) bars; timezone-transition rows that
+    cannot be localized are dropped and counted in ``dropped_dst_rows``.
+    """
+
+    def __init__(self, spec: dict, project_root: Path) -> None:
+        self.spec = spec
+        self.root = project_root
+        self.dropped_dst_rows = 0
+        self.dropped_exact_duplicates = 0
+
+    def _find_file(self) -> Path:
+        import glob
+
+        pattern = str(self.root / self.spec["raw_glob"])
+        matches = sorted(glob.glob(pattern))
+        if not matches:
+            raise FileNotFoundError(
+                f"No raw file matches {pattern}. Extract the source archive into "
+                f"data/raw/ (see data/dataset_manifest.json), or use --source synthetic."
+            )
+        return Path(matches[0])
+
+    def get_bars(self, symbol: str = "SPY") -> pd.DataFrame:
+        spec = self.spec
+        path = self._find_file()
+        cmap = spec["column_map"]
+        usecols = [spec["timestamp_column"], *cmap.keys()]
+        df = pd.read_csv(path, usecols=lambda c: c in usecols, dtype={spec["timestamp_column"]: str})
+
+        # Drop exact-duplicate rows (same timestamp + OHLCV): a documented, safe
+        # cleaning step for this dataset (all duplicates are exact copies).
+        before = len(df)
+        df = df.drop_duplicates()
+        self.dropped_exact_duplicates = before - len(df)
+
+        ts_naive = pd.to_datetime(df[spec["timestamp_column"]], format=spec["timestamp_format"])
+        src_tz = spec.get("source_timezone", EXCHANGE_TZ)
+        tgt_tz = spec.get("target_timezone", EXCHANGE_TZ)
+        ts = ts_naive.dt.tz_localize(src_tz, ambiguous="NaT", nonexistent="NaT")
+        if src_tz != tgt_tz:
+            ts = ts.dt.tz_convert(tgt_tz)
+
+        out = pd.DataFrame({"timestamp": ts})
+        for src_col, dst_col in cmap.items():
+            out[dst_col] = pd.to_numeric(df[src_col], errors="coerce").to_numpy()
+
+        scale = float(spec.get("volume_scale", 1.0))
+        if scale != 1.0:
+            out["volume"] = out["volume"] * scale
+
+        # Drop rows that failed timezone localization (DST gap/ambiguous hour).
+        mask = out["timestamp"].notna()
+        self.dropped_dst_rows = int((~mask).sum())
+        out = out.loc[mask].reset_index(drop=True)
+        out["source_file"] = path.name
+
+        log.info(
+            "MappedCsvProvider: %s -> %d rows (dropped %d exact dups, %d DST rows); "
+            "tz %s->%s, volume x%g",
+            path.name, len(out), self.dropped_exact_duplicates, self.dropped_dst_rows,
+            src_tz, tgt_tz, scale,
+        )
+        return out
+
+
+class ProcessedParquetProvider(MarketDataProvider):
+    """Reads the canonical processed dataset (fast Parquet) produced by ingestion."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+
+    def get_bars(self, symbol: str = "SPY") -> pd.DataFrame:
+        if not self.path.exists():
+            raise FileNotFoundError(
+                f"Processed dataset not found: {self.path}. Run "
+                f"`python -m orb_capacity.cli ingest-data` first (requires the raw "
+                f"archive extracted into data/raw/)."
+            )
+        df = pd.read_parquet(self.path)
+        if symbol and "symbol" in df.columns:
+            df = df[df["symbol"] == symbol]
+        return df
+
+
+def load_data_source_spec(name: str | None = None) -> tuple[dict, str, Path]:
+    """Load a source spec from ``config/data_sources.yaml``.
+
+    Returns ``(spec, processed_path, project_root)``.
+    """
+    from .config import PROJECT_ROOT, load_yaml
+
+    cfg = load_yaml("data_sources.yaml")
+    name = name or cfg["active"]
+    if name not in cfg["sources"]:
+        raise ValueError(f"Unknown data source {name!r} in data_sources.yaml")
+    return cfg["sources"][name], cfg["processed_path"], PROJECT_ROOT
+
+
 def get_provider(source: str, data_dir: str | Path = "data/raw", seed: int = 42) -> MarketDataProvider:
-    """Factory: ``source`` in {"synthetic", "raw", "csv"}."""
+    """Factory: ``source`` in {"synthetic", "real", "raw", "csv"}.
+
+    - ``synthetic`` : deterministic generator (tests/dev only).
+    - ``real``      : the canonical processed Parquet from the active real source.
+    - ``raw``/``csv``: a generic ``<SYMBOL>_1min.csv`` in ``data_dir``.
+    """
     if source == "synthetic":
         return SyntheticProvider(seed=seed)
+    if source == "real":
+        _spec, processed_path, root = load_data_source_spec()
+        return ProcessedParquetProvider(root / processed_path)
     if source in {"raw", "csv"}:
         return CSVProvider(data_dir)
-    raise ValueError(f"Unknown data source: {source!r} (expected 'synthetic' or 'raw').")
+    raise ValueError(f"Unknown data source: {source!r} (expected 'synthetic', 'real', or 'raw').")

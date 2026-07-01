@@ -30,8 +30,9 @@ log = get_logger(__name__)
 
 
 def _common(sp: argparse.ArgumentParser) -> None:
-    sp.add_argument("--source", default="synthetic", choices=["synthetic", "raw", "csv"],
-                    help="Data source (default: synthetic deterministic generator).")
+    sp.add_argument("--source", default="synthetic", choices=["synthetic", "real", "raw", "csv"],
+                    help="Data source: 'synthetic' (tests/dev), 'real' (processed vendor "
+                         "dataset), or 'raw'/'csv'. Default: synthetic.")
     sp.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
 
 
@@ -41,6 +42,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"orb-capacity {__version__}")
     p.add_argument("--log-level", default="INFO")
     sub = p.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("ingest-data").add_argument(
+        "--name", default=None, help="Data-source name from data_sources.yaml (default: active).")
 
     for name in ["generate-synthetic", "validate-data", "run-baseline", "run-capacity",
                  "run-decay", "run-final", "generate-charts", "build-report", "run-all"]:
@@ -64,7 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(args.log_level)
     cmd = args.command
 
-    if cmd == "generate-synthetic":
+    if cmd == "ingest-data":
+        _print(R.ingest_data(args.name))
+    elif cmd == "generate-synthetic":
         print(f"Wrote synthetic dataset: {R.generate_synthetic(args.seed)}")
     elif cmd == "validate-data":
         _print(R.validate_data(args.source, args.seed))

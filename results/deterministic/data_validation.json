@@ -1,7 +1,9 @@
 {
-  "n_bars": 196170,
-  "n_sessions": 503,
+  "n_bars": 1300717,
+  "n_sessions": 3347,
   "is_ok": true,
-  "issues": {},
+  "issues": {
+    "zero_volume": 286
+  },
   "fatal": []
 }
