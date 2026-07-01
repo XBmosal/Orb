@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ORB Capacity Study — Strategy Crowding, Market Impact &amp; Capacity</title>
+<style>
+  :root { --fg:#1a1a1a; --muted:#5a5a5a; --accent:#1f77b4; --bg:#fafafa; --card:#fff; --line:#e3e3e3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--fg); background:var(--bg); line-height:1.55; }
+  header { background:linear-gradient(135deg,#0d3b66,#1f77b4); color:#fff; padding:3rem 1.25rem; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 1.25rem; }
+  header h1 { margin:0 0 .5rem; font-size:1.9rem; }
+  header p { margin:.25rem 0; opacity:.95; }
+  .badge { display:inline-block; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+           padding:.15rem .6rem; border-radius:999px; font-size:.8rem; margin-right:.4rem; }
+  main { padding:2rem 0 3rem; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px;
+            padding:1.4rem 1.5rem; margin:1.2rem 0; }
+  h2 { color:var(--accent); margin-top:0; }
+  .disclaimer { background:#fff8e1; border:1px solid #ffe08a; }
+  figure { margin:1rem 0; text-align:center; }
+  figure img { max-width:100%; border:1px solid var(--line); border-radius:8px; }
+  figcaption { color:var(--muted); font-size:.85rem; margin-top:.4rem; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th,td { border:1px solid var(--line); padding:.45rem .6rem; text-align:left; }
+  th { background:#f0f4f8; }
+  code { background:#f0f0f0; padding:.1rem .35rem; border-radius:4px; font-size:.9em; }
+  pre { background:#0d1117; color:#e6edf3; padding:1rem; border-radius:8px; overflow:auto; }
+  a { color:var(--accent); }
+  footer { color:var(--muted); font-size:.85rem; text-align:center; padding:2rem 1rem; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:700px){ .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Strategy Crowding, Market Impact, and Capacity</h1>
+    <p><strong>A Simulation Study of the New York Opening-Range Breakout</strong></p>
+    <p>
+      <span class="badge">v1.0.0</span>
+      <span class="badge">Reproducible</span>
+      <span class="badge">89 tests</span>
+      <span class="badge">MIT</span>
+    </p>
+    <p style="margin-top:1rem"><a style="color:#fff;text-decoration:underline"
+       href="https://github.com/xbmosal/orb">View the repository on GitHub →</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="disclaimer">
+    <strong>⚠️ Simulation study — not investment advice.</strong> The figures below
+    were produced on a <em>deterministic synthetic dataset</em> (seed 42), not real
+    market data, so the whole pipeline runs end-to-end for anyone. Synthetic results
+    are illustrative and are not empirical claims about SPY. Past or simulated
+    performance does not guarantee future results.
+  </section>
+
+  <section>
+    <h2>Research question</h2>
+    <p>How do increasing participation, transaction costs, limited liquidity, partial
+    fills, and market impact affect the <strong>capacity</strong> and
+    <strong>net profitability</strong> of a New York opening-range breakout strategy?</p>
+    <p>The study keeps three questions <em>separate</em>:
+    <strong>capacity/crowding</strong> (vary order size),
+    <strong>alpha decay</strong> (frozen strategy across time), and
+    <strong>Monte Carlo robustness</strong> (vary uncertain execution assumptions).</p>
+  </section>
+
+  <section>
+    <h2>Strategy (frozen)</h2>
+    <ul>
+      <li>Opening range 09:30–09:44; first signal at 09:45 (completed candle closing strictly beyond the range).</li>
+      <li>Entry at the next bar's open; stop at the opposite range side; target at 2R; one trade/day; flat by 15:55.</li>
+      <li>Conservative intrabar ambiguity (stop-first, flagged); gaps fill at the achievable open.</li>
+      <li>Chronological 70/30 split by trading date; frozen before out-of-sample evaluation.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Monte Carlo robustness surfaces</h2>
+    <p>Each Z value is a full Monte Carlo trial set run at that grid cell — a
+    genuine simulation surface, not an interpolated or decorative equation, and
+    <strong>not</strong> a price forecast.</p>
+    <div class="grid2">
+      <figure>
+        <img src="assets/26_surface_prob_profit.png" alt="3D robustness surface: probability of positive profit" />
+        <figcaption>P(net profit &gt; 0) vs order size and impact scale (immediate-execution stress).</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/28_heatmap_prob_profit.png" alt="Matching heatmap" />
+        <figcaption>Accessible heatmap matching the surface.</figcaption>
+      </figure>
+    </div>
+    <p><a href="assets/surface_prob_profit.html">Open the interactive 3D surface →</a></p>
+  </section>
+
+  <section>
+    <h2>Selected results (synthetic, seed 42)</h2>
+    <table>
+      <tr><th>Metric</th><th>Value</th></tr>
+      <tr><td>Trades</td><td>503</td></tr>
+      <tr><td>Win rate</td><td>47.7%</td></tr>
+      <tr><td>Mean gross R</td><td>0.245</td></tr>
+      <tr><td>Profit factor</td><td>1.53</td></tr>
+      <tr><td>Alpha decay (early→late mean R)</td><td>0.36 → 0.131 (Δ −0.229, 95% CI [−0.452, −0.006])</td></tr>
+      <tr><td>Out-of-sample mean R (dev → test)</td><td>0.294 → 0.133</td></tr>
+    </table>
+    <div class="grid2">
+      <figure><img src="assets/01_cumulative_gross_r.png" alt="Cumulative gross R" /><figcaption>Baseline cumulative gross R.</figcaption></figure>
+      <figure><img src="assets/16_rolling_50.png" alt="Rolling 50-trade R" /><figcaption>Rolling 50-trade mean R (decay).</figcaption></figure>
+    </div>
+    <figure><img src="assets/12_fill_rate.png" alt="Fill rate vs order size" /><figcaption>Fill rate vs order size (simple model capacity limit).</figcaption></figure>
+    <p><em>A decline over time is <strong>consistent with</strong> alpha decay under the
+    frozen strategy; it does <strong>not</strong> establish that crowding caused it, and
+    regime analysis offers a plausible alternative (a shift toward lower volatility).</em></p>
+  </section>
+
+  <section>
+    <h2>Reproduce</h2>
+    <pre><code>make setup                 # .venv + install
+python -m orb_capacity.cli run-all --seed 42
+make test                  # 89 deterministic tests</code></pre>
+    <p>Add a licensed <code>data/raw/SPY_1min.csv</code> and pass <code>--source raw</code> to run on real data.</p>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <p>Minute bars are not order-book events; market impact is simplified; bar volume
+    is not immediately available liquidity; partial fills, delay, and slippage are
+    modeled; Monte Carlo depends on the chosen distributions; robustness surfaces are
+    not forecasts; historical deterioration does not prove crowding caused decay;
+    capacity estimates are model-dependent. Full discussion in the
+    <a href="https://github.com/xbmosal/orb/blob/main/report/paper.md">paper</a>.</p>
+  </section>
+
+</main>
+
+<footer>
+  ORB Capacity Study · v1.0.0 · MIT License · Not investment advice ·
+  This work has not undergone peer review.
+</footer>
+</body>
+</html>
