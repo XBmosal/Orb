@@ -1,0 +1,58 @@
+# Frozen baseline ORB strategy specification.
+# This configuration is FROZEN before out-of-sample evaluation. Any change here
+# invalidates the frozen results; results are traced to this file via a config hash.
+#
+# See report/paper.md section "Strategy specification" for the full rationale.
+schema_version: 1
+name: "ny_orb_baseline"
+
+symbol: SPY
+timezone: "America/New_York"
+
+session:
+  regular_open: "09:30"          # inclusive, first regular-session minute bar (label = bar open time)
+  regular_close: "16:00"         # session close
+  opening_range_start: "09:30"   # first opening-range bar
+  opening_range_end: "09:44"     # last opening-range bar (inclusive) -> 15 one-minute bars
+  first_signal_time: "09:45"     # first bar eligible to produce a completed-candle signal
+  eod_exit_time: "15:55"         # forced end-of-day flat time (first appropriate bar >= this)
+
+strategy:
+  reward_risk_ratio: 2.0         # 2:1 target
+  max_trades_per_day: 1
+  # Signal requires a completed candle to close STRICTLY beyond the opening range.
+  long_signal: "close > opening_range_high"
+  short_signal: "close < opening_range_low"
+  # Entry occurs on the NEXT bar's open after the completed signal bar.
+  entry_reference: "next_bar_open"
+
+edge_case_policy:
+  # If a single bar touches both stop and target and minute data cannot establish
+  # ordering, assume the stop occurred first and flag the trade as ambiguous.
+  same_bar_ambiguity: "stop_first"
+  # If price gaps beyond the stop/target at a bar open, fill at the achievable open
+  # price rather than the theoretical level (documented in execution notes).
+  gap_fill: "achievable_open"
+  # If the next entry bar is missing, skip the trade for that day.
+  missing_entry_bar: "skip_trade"
+  # If the exit bar is missing, exit at the last available bar of the session.
+  missing_exit_bar: "last_available_bar"
+  require_complete_opening_range: true
+
+# Chronological out-of-sample split, applied by trading DATE (not by row).
+split:
+  method: "chronological_by_date"
+  development_fraction: 0.70      # first 70% of trading dates
+  test_fraction: 0.30            # final 30% of trading dates (untouched until final eval)
+
+# "Low-impact" execution assumptions used for the frozen baseline trade log and
+# for historical alpha-decay analysis (a small, realistic-but-benign cost floor).
+baseline_execution:
+  order_size_shares: 100
+  half_spread_dollars: 0.005
+  impact_scale_bps: 2.5
+  commission_per_share: 0.0035
+  fees_per_share: 0.0
+  max_participation: 0.10
+  entry_delay_bars: 0
+  fill_model: "simple"

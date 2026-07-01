@@ -1,0 +1,60 @@
+{
+  "_config_hash": "36f520da7efe",
+  "capacity_constraints": {
+    "max_drawdown_r": 40.0,
+    "min_fill_rate": 0.9,
+    "min_mean_net_r": 0.0,
+    "min_profit_factor": 1.0
+  },
+  "commission_per_share": 0.0035,
+  "default_scenario": {
+    "entry_delay_bars": 0,
+    "fill_model": "advanced",
+    "half_spread_dollars": 0.01,
+    "impact_scale_bps": 5.0,
+    "max_participation": 0.1
+  },
+  "entry_delay_bars": [
+    0,
+    1,
+    2
+  ],
+  "fees_per_share": 0.0,
+  "fill_model": "simple",
+  "half_spread_dollars": [
+    0.005,
+    0.01,
+    0.02
+  ],
+  "impact_model": "sqrt_participation",
+  "impact_scale_bps": [
+    2.5,
+    5.0,
+    10.0,
+    20.0
+  ],
+  "log_grid": {
+    "points": 25,
+    "start": 1,
+    "stop": 6
+  },
+  "max_participation": [
+    0.01,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "order_size_grid": [
+    1,
+    10,
+    100,
+    500,
+    1000,
+    5000,
+    10000,
+    25000,
+    50000,
+    100000
+  ],
+  "schema_version": 1
+}

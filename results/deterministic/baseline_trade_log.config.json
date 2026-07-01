@@ -1,0 +1,44 @@
+{
+  "_config_hash": "e5c1be2a6dc6",
+  "baseline_execution": {
+    "commission_per_share": 0.0035,
+    "entry_delay_bars": 0,
+    "fees_per_share": 0.0,
+    "fill_model": "simple",
+    "half_spread_dollars": 0.005,
+    "impact_scale_bps": 2.5,
+    "max_participation": 0.1,
+    "order_size_shares": 100
+  },
+  "edge_case_policy": {
+    "gap_fill": "achievable_open",
+    "missing_entry_bar": "skip_trade",
+    "missing_exit_bar": "last_available_bar",
+    "require_complete_opening_range": true,
+    "same_bar_ambiguity": "stop_first"
+  },
+  "name": "ny_orb_baseline",
+  "schema_version": 1,
+  "session": {
+    "eod_exit_time": "15:55",
+    "first_signal_time": "09:45",
+    "opening_range_end": "09:44",
+    "opening_range_start": "09:30",
+    "regular_close": "16:00",
+    "regular_open": "09:30"
+  },
+  "split": {
+    "development_fraction": 0.7,
+    "method": "chronological_by_date",
+    "test_fraction": 0.3
+  },
+  "strategy": {
+    "entry_reference": "next_bar_open",
+    "long_signal": "close > opening_range_high",
+    "max_trades_per_day": 1,
+    "reward_risk_ratio": 2.0,
+    "short_signal": "close < opening_range_low"
+  },
+  "symbol": "SPY",
+  "timezone": "America/New_York"
+}

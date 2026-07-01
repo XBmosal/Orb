@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orb-capacity"
+version = "1.0.0"
+description = "Strategy Crowding, Market Impact, and Capacity: A Simulation Study of the New York Opening-Range Breakout"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ORB Capacity Study" }]
+keywords = [
+    "quantitative-finance",
+    "opening-range-breakout",
+    "market-impact",
+    "capacity",
+    "monte-carlo",
+    "backtesting",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+plot = ["plotly>=5.18"]
+parquet = ["pyarrow>=14.0"]
+stats = ["statsmodels>=0.14"]
+dev = ["pytest>=7.4", "ruff>=0.1", "jupyter", "ipykernel"]
+
+[project.scripts]
+orb-capacity = "orb_capacity.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/xbmosal/orb"
+Repository = "https://github.com/xbmosal/orb"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+orb_capacity = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+# E501: long lines are acceptable in this research code.
+# E702: compact `a; b` statements are used intentionally in orchestration code.
+ignore = ["E501", "E702"]

@@ -1,0 +1,20 @@
+# Core dependencies for the ORB capacity study.
+# Pinned to lower bounds; the project is validated on the versions in requirements-lock.txt.
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.8
+scipy>=1.11
+pyyaml>=6.0
+python-dotenv>=1.0
+requests>=2.31
+
+# Optional (recommended)
+plotly>=5.18       # interactive 3D robustness surfaces
+pyarrow>=14.0      # Parquet output
+statsmodels>=0.14  # optional statistics
+
+# Development
+pytest>=7.4
+ruff>=0.1
+jupyter
+ipykernel

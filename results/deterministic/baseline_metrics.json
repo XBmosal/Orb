@@ -1,0 +1,43 @@
+{
+  "trade_count": 503,
+  "win_rate": 0.47713717693836977,
+  "gross_profit": 356.85802129172265,
+  "gross_loss": 233.45652718779382,
+  "profit_factor": 1.5285844674827358,
+  "average_winner": 1.4869084220488444,
+  "average_loser": -0.88766740375587,
+  "expectancy": 0.24533100219468945,
+  "mean_r": 0.24533100219468945,
+  "median_r": -0.12470347559251113,
+  "std_r": 1.2917940405041106,
+  "cumulative_pnl": 123.4014941039288,
+  "max_drawdown": 10.808641226516485,
+  "long_trade_count": 248,
+  "long_mean_r": 0.26812885201160175,
+  "long_win_rate": 0.4798387096774194,
+  "long_profit_factor": 1.575511979201172,
+  "short_trade_count": 255,
+  "short_mean_r": 0.22315897570608462,
+  "short_win_rate": 0.4745098039215686,
+  "short_profit_factor": 1.4826009662437623,
+  "exit_reasons": {
+    "stop": 219,
+    "time": 142,
+    "target": 142
+  },
+  "ambiguous_trades": 0,
+  "gap_trades": 0,
+  "development_mean_r": 0.2935991413034821,
+  "development_trade_count": 352,
+  "test_mean_r": 0.13281189645763666,
+  "test_trade_count": 151,
+  "mean_r_bootstrap_ci": {
+    "point": 0.24533100219468945,
+    "lo": 0.13808099340820995,
+    "hi": 0.3649587073944216,
+    "contains_zero": false
+  },
+  "config_hash": "e5c1be2a6dc6",
+  "source": "synthetic",
+  "version": "1.0.0"
+}

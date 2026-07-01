@@ -1,0 +1,98 @@
+{
+  "version": "1.0.0",
+  "source": "synthetic",
+  "seed": 42,
+  "baseline": {
+    "trade_count": 503,
+    "win_rate": 0.47713717693836977,
+    "mean_r": 0.24533100219468945,
+    "median_r": -0.12470347559251113,
+    "profit_factor": 1.5285844674827358,
+    "max_drawdown": 10.808641226516485,
+    "development_mean_r": 0.2935991413034821,
+    "test_mean_r": 0.13281189645763666,
+    "ambiguous_trades": 0,
+    "gap_trades": 0,
+    "mean_r_bootstrap_ci": {
+      "point": 0.24533100219468945,
+      "lo": 0.13808099340820995,
+      "hi": 0.3649587073944216,
+      "contains_zero": false
+    },
+    "config_hash": "e5c1be2a6dc6"
+  },
+  "capacity_definitions": {
+    "simple_model": {
+      "profit_maximizing_capacity": 100000.0,
+      "zero_alpha_capacity_requested": 100000.0,
+      "zero_alpha_capacity_filled": 100000.0,
+      "liquidity_capacity": 10000.0,
+      "risk_adjusted_capacity": 100000.0
+    },
+    "advanced_model": {
+      "profit_maximizing_capacity": 100000.0,
+      "zero_alpha_capacity_requested": 100000.0,
+      "zero_alpha_capacity_filled": 100000.0,
+      "liquidity_capacity": 100000.0,
+      "risk_adjusted_capacity": 100000.0
+    },
+    "config_hash": "36f520da7efe",
+    "order_grid": [
+      1.0,
+      10.0,
+      100.0,
+      500.0,
+      1000.0,
+      5000.0,
+      10000.0,
+      25000.0,
+      50000.0,
+      100000.0
+    ]
+  },
+  "monte_carlo": {
+    "reference_order_size": 10000.0,
+    "n_trials": 5000,
+    "confidence_capacity": {
+      "capacity_prob_positive_profit": 100000.0,
+      "capacity_prob_positive_mean_r": 100000.0,
+      "capacity_prob_profit_factor_gt1": 100000.0
+    },
+    "reference_summary": {
+      "n_trials": 5000,
+      "median_total_net_profit": 4860707.600125922,
+      "mean_total_net_profit": 4855576.695277289,
+      "p5_total_net_profit": 2938349.9734144052,
+      "p95_total_net_profit": 6713487.680043726,
+      "median_net_r": 0.1926253755894744,
+      "p5_net_r": 0.0887410379092286,
+      "p95_net_r": 0.2966984504645347,
+      "median_fill_rate": 0.9965117588667152,
+      "median_net_per_requested_share": 0.966343459269567,
+      "median_net_per_filled_share": 0.9793384807161707,
+      "median_max_drawdown_r": 14.153910750768112,
+      "prob_positive_profit": 1.0,
+      "prob_positive_mean_r": 0.9984,
+      "prob_profit_factor_gt1": 1.0,
+      "prob_drawdown_gt_threshold": 0.0016
+    }
+  },
+  "alpha_decay": {
+    "early_mean": 0.3599992793060242,
+    "late_mean": 0.1311177579290346,
+    "diff": -0.2288815213769896,
+    "diff_lo": -0.45235209942818455,
+    "diff_hi": -0.005510907694383106
+  },
+  "alpha_decay_ci_excludes_zero": true,
+  "out_of_sample": {
+    "development_mean_r": 0.2935991413034821,
+    "test_mean_r": 0.13281189645763666,
+    "test_mean_r_ci": {
+      "point": 0.13281189645763666,
+      "lo": -0.05941304673132477,
+      "hi": 0.3548557072560033,
+      "contains_zero": true
+    }
+  }
+}

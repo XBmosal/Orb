@@ -1,0 +1,63 @@
+{
+  "early_vs_late": {
+    "early_mean": 0.3599992793060242,
+    "late_mean": 0.1311177579290346,
+    "diff": -0.2288815213769896,
+    "diff_lo": -0.45235209942818455,
+    "diff_hi": -0.005510907694383106
+  },
+  "early_vs_late_ci_excludes_zero": true,
+  "regime_volatility": [
+    {
+      "regime": "low",
+      "trade_count": 159,
+      "mean_r": 0.04281797341399596,
+      "median_r": -1.0,
+      "win_rate": 0.3584905660377358,
+      "profit_factor": 1.0716396995123334
+    },
+    {
+      "regime": "medium",
+      "trade_count": 173,
+      "mean_r": 0.22000163447986792,
+      "median_r": -0.16364772017487925,
+      "win_rate": 0.4682080924855491,
+      "profit_factor": 1.4659384075996726
+    },
+    {
+      "regime": "high",
+      "trade_count": 171,
+      "mean_r": 0.45925820798880884,
+      "median_r": 0.46264412851225545,
+      "win_rate": 0.5964912280701754,
+      "profit_factor": 2.3841028886993696
+    }
+  ],
+  "regime_volume": [
+    {
+      "regime": "low",
+      "trade_count": 167,
+      "mean_r": 0.18925067199313694,
+      "median_r": -0.195120319364844,
+      "win_rate": 0.4491017964071856,
+      "profit_factor": 1.40726621185631
+    },
+    {
+      "regime": "medium",
+      "trade_count": 169,
+      "mean_r": 0.28969474743425133,
+      "median_r": -0.12714865363334094,
+      "win_rate": 0.47928994082840237,
+      "profit_factor": 1.6377624198540792
+    },
+    {
+      "regime": "high",
+      "trade_count": 167,
+      "mean_r": 0.2565162848184818,
+      "median_r": 0.03221828271928057,
+      "win_rate": 0.5029940119760479,
+      "profit_factor": 1.541651544063601
+    }
+  ],
+  "note": "A decline over time is consistent with alpha decay under the frozen strategy; it does not by itself establish that crowding caused it."
+}

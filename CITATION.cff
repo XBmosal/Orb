@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "Strategy Crowding, Market Impact, and Capacity: A Simulation Study of the New York Opening-Range Breakout"
+version: 1.0.0
+date-released: 2026-07-01
+license: MIT
+authors:
+  - family-names: "ORB Capacity Study"
+    given-names: ""
+keywords:
+  - opening-range breakout
+  - strategy capacity
+  - market impact
+  - Monte Carlo
+  - backtesting
+  - transaction costs
+repository-code: "https://github.com/xbmosal/orb"
+abstract: >-
+  A fully reproducible simulation framework that quantifies how increasing
+  participation, transaction costs, limited liquidity, partial fills, and
+  market impact affect the capacity and net profitability of a fixed New York
+  opening-range breakout strategy on SPY. The study separates strategy capacity
+  (order-size sensitivity), historical alpha decay (frozen-strategy performance
+  through time), and Monte Carlo robustness (sensitivity to uncertain execution
+  assumptions), including three-dimensional Monte Carlo robustness surfaces.
+# DOI placeholder to be replaced after archiving the v1.0.0 release on Zenodo.
+doi: 10.5281/zenodo.0000000

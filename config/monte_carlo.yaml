@@ -1,0 +1,85 @@
+# Monte Carlo robustness configuration.
+# The Monte Carlo engine resamples the HISTORICAL (or validated synthetic) trade
+# ledger and perturbs execution assumptions. It does NOT replace the backtest and
+# cannot create information absent from the historical sample.
+schema_version: 1
+
+seed: 42
+n_trials_dev: 5000       # development runs
+n_trials_final: 10000    # final runs
+
+# Bootstrap over trades preserving temporal dependence.
+#   day | week | moving_block | stationary_block | regime
+bootstrap:
+  method: "moving_block"
+  block_size: 5           # trades per block for moving/stationary block bootstrap
+  # For stationary bootstrap, expected block length = block_size (geometric).
+  resample_n_days: null   # null -> resample the same number of trading days as observed
+
+# Uncertain execution variables. Distributions are bounded and financially valid.
+uncertainty:
+  half_spread_dollars:
+    dist: triangular      # (left, mode, right) in dollars, all >= 0
+    left: 0.004
+    mode: 0.010
+    right: 0.025
+  impact_scale_bps:
+    dist: lognormal       # median = exp(mu); >= 0 by construction
+    mu_bps: 5.0           # median impact scale in bps (converted internally)
+    sigma: 0.45
+    min_bps: 1.0
+    max_bps: 40.0
+  volume_multiplier:
+    dist: lognormal       # multiplies observed bar volume; median 1.0
+    mu: 0.0
+    sigma: 0.30
+    min: 0.25
+    max: 4.0
+  fill_probability:
+    dist: beta            # in [0, 1]; scales the participation cap availability
+    a: 12.0
+    b: 2.0
+  max_participation:
+    dist: triangular
+    left: 0.05
+    mode: 0.10
+    right: 0.20
+  commission_per_share:
+    dist: triangular
+    left: 0.001
+    mode: 0.0035
+    right: 0.008
+  entry_delay_bars:
+    dist: categorical     # non-negative integers
+    values: [0, 1, 2]
+    probs: [0.6, 0.3, 0.1]
+  exit_delay_bars:
+    dist: categorical
+    values: [0, 1]
+    probs: [0.8, 0.2]
+  exec_noise_bps:
+    dist: normal          # symmetric execution noise added to per-share cost (bps)
+    mean: 0.0
+    sd: 1.0
+
+# Grid for the 3D robustness surfaces (Monte Carlo at EVERY grid point).
+# The PRIMARY surface uses an aggressive "immediate execution" stress scenario:
+# participation is pinned high (surface_participation) so the full requested size
+# is worked against a single bar's liquidity. This makes the order-size axis bite
+# (participation -> sqrt impact) and produces a genuine probability transition.
+# Patient, participation-throttled execution has far larger capacity and is shown
+# separately in the deterministic advanced-fill analysis.
+surfaces:
+  order_size_grid: [1000, 5000, 10000, 25000, 50000, 100000, 200000, 500000]
+  impact_scale_bps_grid: [2.5, 5.0, 10.0, 20.0, 30.0, 50.0]
+  participation_grid: [0.02, 0.05, 0.10, 0.20]
+  spread_grid: [0.005, 0.01, 0.02]
+  surface_participation: 1.0   # immediate-execution stress for the primary surface
+  n_trials: 2000               # trials per grid cell (kept modest for full-grid runtime)
+
+# Capacity confidence thresholds (Monte Carlo confidence capacity).
+confidence:
+  prob_positive_profit: 0.60
+  prob_positive_mean_r: 0.75
+  prob_profit_factor_gt1: 0.75
+  drawdown_threshold_r: 40.0

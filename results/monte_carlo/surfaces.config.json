@@ -1,0 +1,119 @@
+{
+  "_config_hash": "22e229af8793",
+  "bootstrap": {
+    "block_size": 5,
+    "method": "moving_block",
+    "resample_n_days": null
+  },
+  "confidence": {
+    "drawdown_threshold_r": 40.0,
+    "prob_positive_mean_r": 0.75,
+    "prob_positive_profit": 0.6,
+    "prob_profit_factor_gt1": 0.75
+  },
+  "n_trials_dev": 5000,
+  "n_trials_final": 10000,
+  "schema_version": 1,
+  "seed": 42,
+  "surfaces": {
+    "impact_scale_bps_grid": [
+      2.5,
+      5.0,
+      10.0,
+      20.0,
+      30.0,
+      50.0
+    ],
+    "n_trials": 2000,
+    "order_size_grid": [
+      1000,
+      5000,
+      10000,
+      25000,
+      50000,
+      100000,
+      200000,
+      500000
+    ],
+    "participation_grid": [
+      0.02,
+      0.05,
+      0.1,
+      0.2
+    ],
+    "spread_grid": [
+      0.005,
+      0.01,
+      0.02
+    ],
+    "surface_participation": 1.0
+  },
+  "uncertainty": {
+    "commission_per_share": {
+      "dist": "triangular",
+      "left": 0.001,
+      "mode": 0.0035,
+      "right": 0.008
+    },
+    "entry_delay_bars": {
+      "dist": "categorical",
+      "probs": [
+        0.6,
+        0.3,
+        0.1
+      ],
+      "values": [
+        0,
+        1,
+        2
+      ]
+    },
+    "exec_noise_bps": {
+      "dist": "normal",
+      "mean": 0.0,
+      "sd": 1.0
+    },
+    "exit_delay_bars": {
+      "dist": "categorical",
+      "probs": [
+        0.8,
+        0.2
+      ],
+      "values": [
+        0,
+        1
+      ]
+    },
+    "fill_probability": {
+      "a": 12.0,
+      "b": 2.0,
+      "dist": "beta"
+    },
+    "half_spread_dollars": {
+      "dist": "triangular",
+      "left": 0.004,
+      "mode": 0.01,
+      "right": 0.025
+    },
+    "impact_scale_bps": {
+      "dist": "lognormal",
+      "max_bps": 40.0,
+      "min_bps": 1.0,
+      "mu_bps": 5.0,
+      "sigma": 0.45
+    },
+    "max_participation": {
+      "dist": "triangular",
+      "left": 0.05,
+      "mode": 0.1,
+      "right": 0.2
+    },
+    "volume_multiplier": {
+      "dist": "lognormal",
+      "max": 4.0,
+      "min": 0.25,
+      "mu": 0.0,
+      "sigma": 0.3
+    }
+  }
+}

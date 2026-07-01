@@ -1,0 +1,48 @@
+# Deterministic capacity / execution scenario grid.
+# Every combination is saved, including unprofitable ones. No cherry-picking.
+schema_version: 1
+
+# Requested order-size grid (total requested shares, Q = N * q).
+order_size_grid: [1, 10, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000]
+
+# Optional logarithmic grid used for larger sweeps (CLI flag --log-grid).
+log_grid:
+  start: 1          # 10**0
+  stop: 6           # 10**6
+  points: 25
+
+# Assumption axes swept in the deterministic sensitivity analysis.
+impact_scale_bps: [2.5, 5.0, 10.0, 20.0]
+half_spread_dollars: [0.005, 0.01, 0.02]
+max_participation: [0.01, 0.05, 0.10, 0.20]
+entry_delay_bars: [0, 1, 2]
+
+# Fixed costs applied across scenarios (configurable).
+commission_per_share: 0.0035
+fees_per_share: 0.0
+
+# Impact model: impact_bps = impact_scale_bps * sqrt(participation_rate)
+#   participation_rate = requested_quantity / observed_bar_volume
+#   impact_dollars = price * impact_bps / 10000
+# This is a SIMPLIFIED impact assumption. Minute bar volume is NOT identical to
+# displayed order-book liquidity.
+impact_model: "sqrt_participation"
+
+# Fill model for the capacity sweep. "simple" rejects the remainder above the
+# participation cap; "advanced" carries unfilled quantity across bars (VWAP).
+fill_model: "simple"
+
+# Default single-scenario assumptions used where a capacity chart needs one line.
+default_scenario:
+  impact_scale_bps: 5.0
+  half_spread_dollars: 0.01
+  max_participation: 0.10
+  entry_delay_bars: 0
+  fill_model: "advanced"
+
+# Constraints used by the liquidity / risk-adjusted capacity definitions.
+capacity_constraints:
+  min_fill_rate: 0.90
+  min_profit_factor: 1.0
+  min_mean_net_r: 0.0
+  max_drawdown_r: 40.0    # in R units; disabled if null

@@ -1,0 +1,28 @@
+# Plotting configuration shared by all chart generators.
+schema_version: 1
+
+dpi: 150
+figure_width: 9.0
+figure_height: 5.5
+style: "seaborn-v0_8-darkgrid"   # falls back gracefully if unavailable
+font_size: 11
+title_size: 13
+
+# Consistent, colorblind-aware palette.
+colors:
+  gross: "#1f77b4"
+  net: "#d62728"
+  long: "#2ca02c"
+  short: "#9467bd"
+  neutral: "#7f7f7f"
+  highlight: "#ff7f0e"
+cmap_surface: "viridis"
+cmap_heatmap: "viridis"
+
+# Standard caption appended to every figure to make assumptions explicit.
+default_caption: >-
+  Simulation study. Modeled execution costs under a simplified sqrt-participation
+  impact model. Minute-bar volume is not order-book liquidity. Not investment advice.
+
+save_formats: ["png"]
+interactive_html: true          # also emit Plotly HTML for 3D surfaces when available
