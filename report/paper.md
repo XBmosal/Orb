@@ -222,9 +222,12 @@ regime shift — an explicit alternative to a crowding explanation.
 ## 18. Out-of-sample results
 
 The frozen strategy is evaluated once on the untouched final-30% test set:
-development mean R 0.294 vs test mean R 0.133. The edge is smaller but positive
-out-of-sample; the reduction is consistent with both decay and regime effects and
-we do not attribute it to a single cause.
+development mean R 0.294 vs test mean R 0.133. The test-set point estimate is
+positive, but its 95% bootstrap confidence interval **includes zero**, so the
+out-of-sample edge is *not statistically distinguishable from zero* on this
+synthetic sample; a positive average is not evidence of proven alpha. The
+reduction relative to development is consistent with both decay and regime effects
+and we do not attribute it to a single cause.
 
 ## 19. Deterministic capacity results
 

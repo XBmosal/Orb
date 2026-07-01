@@ -128,8 +128,10 @@ crowding caused it; a regime shift is a plausible alternative explanation.
 
 ### Out-of-sample
 
-Development mean R **0.294** vs untouched test mean R **0.133** — the edge is
-smaller but positive out-of-sample.
+Development mean R **0.294** vs untouched test mean R **0.133**. The test-set
+point estimate is positive but its 95% bootstrap CI **includes zero**, so on this
+synthetic sample the out-of-sample edge is *not statistically distinguishable from
+zero* — a positive average is not proof of alpha.
 
 ### Capacity & robustness
 
